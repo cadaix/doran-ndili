@@ -85,6 +85,27 @@ body {
   font-size: 1.2rem;
 }
 
+.word-counter {
+  margin-top: 1.5rem;
+  display: inline-block;
+  background: rgba(30, 41, 59, 0.4);
+  border: 1px solid var(--surface-border);
+  padding: 0.6rem 1.2rem;
+  border-radius: 9999px;
+  font-size: 1rem;
+  color: var(--text-muted);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.word-counter span {
+  color: var(--accent);
+  font-weight: 800;
+  font-size: 1.2rem;
+  margin-left: 0.4rem;
+}
+
 .search-container {
   margin-bottom: 3rem;
   display: flex;

@@ -182,6 +182,9 @@ function App() {
         </div>
         <h1>Dora'nın Dili</h1>
         <p>Dora BAYAR'ın kendi dünyasından kelimeler</p>
+        <div className="word-counter">
+          Toplam Kelime: <span>{words.length}</span>
+        </div>
       </header>
 
       <div className="search-container">
