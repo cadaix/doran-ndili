@@ -48,7 +48,7 @@ body {
 .admin-toggle-container {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: -1rem;
+  margin-bottom: 1rem;
 }
 
 .btn-admin-toggle {
