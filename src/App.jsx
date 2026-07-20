@@ -89,6 +89,11 @@ function App() {
   const [newExample, setNewExample] = useState("");
   const [isAdding, setIsAdding] = useState(false);
 
+  const [editingId, setEditingId] = useState(null);
+  const [editDoraWord, setEditDoraWord] = useState("");
+  const [editTranslation, setEditTranslation] = useState("");
+  const [editExample, setEditExample] = useState("");
+
   useEffect(() => {
     localStorage.setItem("doraWords", JSON.stringify(words));
   }, [words]);
@@ -110,6 +115,32 @@ function App() {
     setNewTranslation("");
     setNewExample("");
     setIsAdding(false);
+  };
+
+  const handleDeleteWord = (id) => {
+    setWords(words.filter(w => w.id !== id));
+  };
+
+  const startEditing = (word) => {
+    setEditingId(word.id);
+    setEditDoraWord(word.doraWord);
+    setEditTranslation(word.translation);
+    setEditExample(word.example || "");
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+  };
+
+  const saveEdit = (id) => {
+    if (!editDoraWord.trim() || !editTranslation.trim()) return;
+    setWords(words.map(w => w.id === id ? {
+      ...w,
+      doraWord: editDoraWord.trim(),
+      translation: editTranslation.trim(),
+      example: editExample.trim()
+    } : w));
+    setEditingId(null);
   };
 
   const filteredWords = useMemo(() => {
@@ -165,9 +196,27 @@ function App() {
           {filteredWords.length > 0 ? (
             filteredWords.map((word) => (
               <div key={word.id} className="word-card">
-                <h2 className="word-dora">{word.doraWord}</h2>
-                <div className="word-translation">{word.translation}</div>
-                {word.example && <p className="word-example">"{word.example}"</p>}
+                {editingId === word.id ? (
+                  <div className="edit-form">
+                    <input type="text" value={editDoraWord} onChange={e => setEditDoraWord(e.target.value)} placeholder="Dora'nın Kelimesi" className="edit-input" />
+                    <input type="text" value={editTranslation} onChange={e => setEditTranslation(e.target.value)} placeholder="Anlamı" className="edit-input" />
+                    <input type="text" value={editExample} onChange={e => setEditExample(e.target.value)} placeholder="Örnek (isteğe bağlı)" className="edit-input" />
+                    <div className="edit-actions">
+                      <button onClick={() => saveEdit(word.id)} className="btn-save">Kaydet</button>
+                      <button onClick={cancelEdit} className="btn-cancel">İptal</button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="card-actions">
+                      <button onClick={() => startEditing(word)} className="btn-icon" title="Düzenle">✏️</button>
+                      <button onClick={() => handleDeleteWord(word.id)} className="btn-icon" title="Sil">🗑️</button>
+                    </div>
+                    <h2 className="word-dora">{word.doraWord}</h2>
+                    <div className="word-translation">{word.translation}</div>
+                    {word.example && <p className="word-example">"{word.example}"</p>}
+                  </>
+                )}
               </div>
             ))
           ) : (
