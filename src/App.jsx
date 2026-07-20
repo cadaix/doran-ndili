@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import './index.css';
 
 // Dora'nın kelimeleri
@@ -76,7 +76,41 @@ const initialWords = [
 
 function App() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [words, setWords] = useState(initialWords);
+  const [words, setWords] = useState(() => {
+    const saved = localStorage.getItem("doraWords");
+    if (saved) {
+      return JSON.parse(saved);
+    }
+    return initialWords;
+  });
+
+  const [newDoraWord, setNewDoraWord] = useState("");
+  const [newTranslation, setNewTranslation] = useState("");
+  const [newExample, setNewExample] = useState("");
+  const [isAdding, setIsAdding] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem("doraWords", JSON.stringify(words));
+  }, [words]);
+
+  const handleAddWord = (e) => {
+    e.preventDefault();
+    if (!newDoraWord.trim() || !newTranslation.trim()) return;
+
+    const newId = words.length > 0 ? Math.max(...words.map(w => w.id)) + 1 : 1;
+    const newWord = {
+      id: newId,
+      doraWord: newDoraWord.trim(),
+      translation: newTranslation.trim(),
+      example: newExample.trim()
+    };
+
+    setWords([newWord, ...words]);
+    setNewDoraWord("");
+    setNewTranslation("");
+    setNewExample("");
+    setIsAdding(false);
+  };
 
   const filteredWords = useMemo(() => {
     return words.filter(word => 
@@ -103,6 +137,30 @@ function App() {
       </div>
 
       <main>
+        <div className="actions-container">
+          <button className="btn-primary" onClick={() => setIsAdding(!isAdding)}>
+            {isAdding ? "İptal" : "+ Yeni Kelime Ekle"}
+          </button>
+        </div>
+
+        {isAdding && (
+          <form className="add-word-form" onSubmit={handleAddWord}>
+            <h3>Sözlüğe Kelime Ekle</h3>
+            <div className="form-group">
+              <label>Dora'nın Kelimesi</label>
+              <input required type="text" value={newDoraWord} onChange={e => setNewDoraWord(e.target.value)} placeholder="Örn: Alif" />
+            </div>
+            <div className="form-group">
+              <label>Türkçe Anlamı</label>
+              <input required type="text" value={newTranslation} onChange={e => setNewTranslation(e.target.value)} placeholder="Örn: Elif" />
+            </div>
+            <div className="form-group">
+              <label>Örnek Cümle (İsteğe bağlı)</label>
+              <input type="text" value={newExample} onChange={e => setNewExample(e.target.value)} placeholder="Kelimeyle ilgili örnek..." />
+            </div>
+            <button type="submit" className="btn-submit">Kelimeyi Ekle</button>
+          </form>
+        )}
         <div className="dictionary-grid">
           {filteredWords.length > 0 ? (
             filteredWords.map((word) => (
