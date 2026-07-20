@@ -88,6 +88,23 @@ function App() {
   const [newTranslation, setNewTranslation] = useState("");
   const [newExample, setNewExample] = useState("");
   const [isAdding, setIsAdding] = useState(false);
+  
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  const handleAdminToggle = () => {
+    if (isAdmin) {
+      setIsAdmin(false);
+      setIsAdding(false);
+      setEditingId(null);
+    } else {
+      const password = window.prompt("Admin şifresini giriniz:");
+      if (password === "dora123") {
+        setIsAdmin(true);
+      } else if (password !== null) {
+        alert("Hatalı şifre!");
+      }
+    }
+  };
 
   const [editingId, setEditingId] = useState(null);
   const [editDoraWord, setEditDoraWord] = useState("");
@@ -158,6 +175,11 @@ function App() {
   return (
     <div className="app-container">
       <header className="header">
+        <div className="admin-toggle-container">
+          <button className="btn-admin-toggle" onClick={handleAdminToggle}>
+            {isAdmin ? "Çıkış Yap" : "Admin Girişi"}
+          </button>
+        </div>
         <h1>Dora'nın Dili</h1>
         <p>Dora BAYAR'ın kendi dünyasından kelimeler</p>
       </header>
@@ -173,13 +195,15 @@ function App() {
       </div>
 
       <main>
-        <div className="actions-container">
-          <button className="btn-primary" onClick={() => setIsAdding(!isAdding)}>
-            {isAdding ? "İptal" : "+ Yeni Kelime Ekle"}
-          </button>
-        </div>
+        {isAdmin && (
+          <div className="actions-container">
+            <button className="btn-primary" onClick={() => setIsAdding(!isAdding)}>
+              {isAdding ? "İptal" : "+ Yeni Kelime Ekle"}
+            </button>
+          </div>
+        )}
 
-        {isAdding && (
+        {isAdmin && isAdding && (
           <form className="add-word-form" onSubmit={handleAddWord}>
             <h3>Sözlüğe Kelime Ekle</h3>
             <div className="form-group">
@@ -213,10 +237,12 @@ function App() {
                   </div>
                 ) : (
                   <>
-                    <div className="card-actions">
-                      <button onClick={() => startEditing(word)} className="btn-icon" title="Düzenle">✏️</button>
-                      <button onClick={() => handleDeleteWord(word.id)} className="btn-icon" title="Sil">🗑️</button>
-                    </div>
+                    {isAdmin && (
+                      <div className="card-actions">
+                        <button onClick={() => startEditing(word)} className="btn-icon" title="Düzenle">✏️</button>
+                        <button onClick={() => handleDeleteWord(word.id)} className="btn-icon" title="Sil">🗑️</button>
+                      </div>
+                    )}
                     <h2 className="word-dora">{word.doraWord}</h2>
                     <div className="word-translation">{word.translation}</div>
                     {word.example && <p className="word-example">"{word.example}"</p>}
