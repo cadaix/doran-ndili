@@ -144,10 +144,15 @@ function App() {
   };
 
   const filteredWords = useMemo(() => {
-    return words.filter(word => 
+    const result = words.filter(word => 
       word.doraWord.toLowerCase().includes(searchTerm.toLowerCase()) ||
       word.translation.toLowerCase().includes(searchTerm.toLowerCase())
     );
+    
+    // Alfabetik sıralama
+    result.sort((a, b) => a.doraWord.localeCompare(b.doraWord, 'tr'));
+    
+    return result;
   }, [searchTerm, words]);
 
   return (
